@@ -19,6 +19,7 @@ import * as migration_20261112_model_time_entries from './20261112_model_time_en
 import * as migration_20261113_remove_clockify from './20261113_remove_clockify';
 import * as migration_20261113_strip_exif_blobs from './20261113_strip_exif_blobs';
 import * as migration_20261113_webhooks_outbound from './20261113_webhooks_outbound';
+import * as migration_20261211_listenbrainz_replaces_lastfm from './20261211_listenbrainz_replaces_lastfm';
 
 export const migrations = [
   {
@@ -125,5 +126,10 @@ export const migrations = [
     up: migration_20261113_webhooks_outbound.up,
     down: migration_20261113_webhooks_outbound.down,
     name: '20261113_webhooks_outbound',
+  },
+  {
+    up: migration_20261211_listenbrainz_replaces_lastfm.up,
+    down: migration_20261211_listenbrainz_replaces_lastfm.down,
+    name: '20261211_listenbrainz_replaces_lastfm',
   },
 ];

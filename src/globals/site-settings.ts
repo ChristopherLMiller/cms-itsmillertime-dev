@@ -13,7 +13,7 @@ const encryptSecrets: GlobalBeforeChangeHook = ({ data }) => {
   if (!data || typeof data !== 'object') return data;
   const next = data as Record<string, unknown>;
   encryptGroupField(asGroup(next.ai), 'apiKey');
-  encryptGroupField(asGroup(next.lastfm), 'apiKey');
+  encryptGroupField(asGroup(next.listenbrainz), 'token');
   encryptGroupField(asGroup(next.email), 'resendApiKey');
   return next;
 };
@@ -137,18 +137,23 @@ export const SiteSettings: GlobalConfig = {
           ],
         },
         {
-          name: 'lastfm',
-          label: 'Last.fm',
+          name: 'listenbrainz',
+          label: 'ListenBrainz',
           fields: [
             {
               name: 'username',
               type: 'text',
+              admin: {
+                description:
+                  'ListenBrainz username for the now-playing widget. Env LISTENBRAINZ_USERNAME is used until this is set.',
+              },
             },
             {
-              name: 'apiKey',
+              name: 'token',
               type: 'text',
               admin: {
-                description: 'Encrypted at rest. Env LASTFM_API_KEY is used until this is set.',
+                description:
+                  'Optional user token (listenbrainz.org/settings). Raises rate limits and enables cover art lookups. Encrypted at rest; env LISTENBRAINZ_TOKEN is used until this is set.',
                 components: {
                   Field: '@/components/EncryptedSecretField#EncryptedSecretField',
                 },

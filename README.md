@@ -7,7 +7,7 @@ The headless CMS powering [itsmillertime.dev](https://www.itsmillertime.dev), bu
 - **CMS**: Payload CMS 3.88
 - **Framework**: Next.js 16.3 (App Router)
 - **Database**: PostgreSQL (via `@payloadcms/db-postgres`)
-- **KV**: Redis (via `@payloadcms/kv-redis`) for BGG / Last.fm API route caching
+- **KV**: Redis (via `@payloadcms/kv-redis`) for BGG / ListenBrainz API route caching
 - **Object Storage**: Cloudflare R2 (via `@payloadcms/storage-s3`)
 - **Email**: Resend
 - **Error Tracking**: Sentry
@@ -72,7 +72,7 @@ Collections, globals, and auth are documented automatically. Custom routes:
 | `POST` | `/api/contact-form` | Public | Queues contact email job |
 | `POST` | `/api/gallery-image-tracking` | Public | Increments gallery tracking counters |
 | `GET` | `/api/bgg/collection` | Public | BGG collection proxy (Redis KV cache) |
-| `GET` | `/api/lastfm/now-playing` | Public | Last.fm now-playing (Redis KV cache) |
+| `GET` | `/api/listenbrainz/now-playing` | Public | ListenBrainz now-playing (Redis KV cache) |
 | `GET` | `/api/medusa/product/status` | Admin | Linked Medusa product status |
 | `POST` | `/api/medusa/product/status` | Admin | Set draft/published |
 | `POST` | `/api/medusa/product/create` | Admin | Create Medusa product from gallery image |
@@ -135,7 +135,7 @@ DATABASE_URI=postgresql://user:password@localhost:5432/payload
 PAYLOAD_SECRET=your-secret-here
 NEXT_PUBLIC_SERVER_URL=http://localhost:3000
 
-# Redis (Payload KV — BGG / Last.fm route cache)
+# Redis (Payload KV — BGG / ListenBrainz route cache)
 REDIS_URL=redis://localhost:6379
 
 # Cloudflare R2
@@ -147,6 +147,11 @@ CLOUDFLARE_REGION=auto
 
 # Email
 RESEND_API_KEY=your-resend-key
+
+# ListenBrainz now-playing widget (Site Settings → ListenBrainz overrides these)
+LISTENBRAINZ_USERNAME=your-listenbrainz-username
+# Optional user token: higher rate limits + cover art lookups
+LISTENBRAINZ_TOKEN=
 
 # Site settings secrets (AES-256-GCM). Same value on www. 32 bytes as 64 hex chars:
 #   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
