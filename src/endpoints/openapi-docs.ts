@@ -569,9 +569,10 @@ export const openapiEmailPreview = {
   },
 };
 
-export const openapiLastfmNowPlaying = {
-  summary: 'Last.fm now playing',
-  description: 'Public. Returns the current/last scrobbled track with Redis KV caching.',
+export const openapiListenbrainzNowPlaying = {
+  summary: 'ListenBrainz now playing',
+  description:
+    'Public. Returns the track playing now on ListenBrainz, or the most recent listen, with Redis KV caching.',
   tags: ['Integrations'],
   responses: {
     '200': {
@@ -588,8 +589,8 @@ export const openapiLastfmNowPlaying = {
         },
       },
     },
-    '502': { description: 'Upstream Last.fm error' },
-    '503': { description: 'Last.fm not configured' },
+    '502': { description: 'Upstream ListenBrainz error' },
+    '503': { description: 'ListenBrainz username not configured' },
   },
 };
 
