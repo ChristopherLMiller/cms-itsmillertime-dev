@@ -1,5 +1,14 @@
 # cms-itsmillertime-dev
 
+## 3.38.0
+
+### Minor Changes
+
+- Replace Last.fm with ListenBrainz for the now-playing widget. Last.fm moved its read API behind a Pro subscription (December 2026), so `GET /api/lastfm/now-playing` is removed and `GET /api/listenbrainz/now-playing` takes its place with the same response shape. Cover art comes from the Cover Art Archive
+- The username and optional user token are read from Site Settings → ListenBrainz, falling back to `LISTENBRAINZ_USERNAME` / `LISTENBRAINZ_TOKEN`. The token is encrypted at rest and enables cover art lookups for listens with no MusicBrainz release
+- On an upstream error the endpoint now serves a cached result for at most 10 minutes, then returns 502, instead of serving the last cached track indefinitely
+- Migration `20261211_listenbrainz_replaces_lastfm`: adds `site_settings.listenbrainz_username` / `listenbrainz_token` and drops `lastfm_username` / `lastfm_api_key`. Destructive; the Last.fm values are not recoverable on `down`
+
 ## 3.37.0
 
 ### Minor Changes

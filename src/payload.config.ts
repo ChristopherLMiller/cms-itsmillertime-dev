@@ -58,7 +58,7 @@ import {
 import { contactFormHandler } from './endpoints/contact-form';
 import { galleryProductRequestHandler } from './endpoints/gallery-product-request';
 import { galleryImageTrackingHandler } from './endpoints/gallery-image-tracking';
-import { lastfmNowPlayingHandler } from './endpoints/lastfm-now-playing';
+import { listenbrainzNowPlayingHandler } from './endpoints/listenbrainz-now-playing';
 import { emailPreviewHandler } from './endpoints/email-preview';
 import { queueExifHandler } from './endpoints/queue-exif';
 import {
@@ -83,7 +83,7 @@ import {
   openapiGalleryProductRequest,
   openapiGalleryImageTracking,
   openapiHealth,
-  openapiLastfmNowPlaying,
+  openapiListenbrainzNowPlaying,
   openapiEmailPreview,
   openapiQueueExif,
   openapiMedusaCollectionsGet,
@@ -367,10 +367,10 @@ export default buildConfig({
       custom: { openapi: openapiBggCollection },
     },
     {
-      path: '/lastfm/now-playing',
+      path: '/listenbrainz/now-playing',
       method: 'get',
-      handler: lastfmNowPlayingHandler,
-      custom: { openapi: openapiLastfmNowPlaying },
+      handler: listenbrainzNowPlayingHandler,
+      custom: { openapi: openapiListenbrainzNowPlaying },
     },
     {
       path: '/email-preview',

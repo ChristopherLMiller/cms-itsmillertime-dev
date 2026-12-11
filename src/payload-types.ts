@@ -3518,12 +3518,15 @@ export interface SiteSetting {
         }[]
       | null;
   };
-  lastfm?: {
+  listenbrainz?: {
+    /**
+     * ListenBrainz username for the now-playing widget. Env LISTENBRAINZ_USERNAME is used until this is set.
+     */
     username?: string | null;
     /**
-     * Encrypted at rest. Env LASTFM_API_KEY is used until this is set.
+     * Optional user token (listenbrainz.org/settings). Raises rate limits and enables cover art lookups. Encrypted at rest; env LISTENBRAINZ_TOKEN is used until this is set.
      */
-    apiKey?: string | null;
+    token?: string | null;
   };
   email?: {
     /**
@@ -3803,11 +3806,11 @@ export interface SiteSettingsSelect<T extends boolean = true> {
               id?: T;
             };
       };
-  lastfm?:
+  listenbrainz?:
     | T
     | {
         username?: T;
-        apiKey?: T;
+        token?: T;
       };
   email?:
     | T
