@@ -1,5 +1,11 @@
 # cms-itsmillertime-dev
 
+## 3.39.1
+
+### Patch Changes
+
+- Pin Node 26.15.0 in `.nvmrc`. Coolify builds with Railpack, which ignores the Dockerfile and was falling back to its LTS default (24.22.3)
+
 ## 3.39.0
 
 ### Minor Changes
