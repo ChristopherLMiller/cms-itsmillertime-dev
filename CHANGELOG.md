@@ -1,5 +1,14 @@
 # cms-itsmillertime-dev
 
+## 3.39.0
+
+### Minor Changes
+
+- Security: run on Node 26.15.0 (Active LTS) instead of `node:22.12.0-alpine`, which was missing many security releases. Payload 3.94+ needs Node 22.23.5 / 26.13.1 or newer
+- Update Payload to 3.96.0 (includes a dependency security fix) and better-auth to 1.7.30, plus in-range updates for the rest
+- Security overrides: DOMPurify 3.5.1 (was pinned to the vulnerable 3.4.17), happy-dom 21.0.4 for `@lexical/headless`, and `@payloadcms/plugin-sentry` now uses the app's `@sentry/nextjs` 10.78.0 instead of bundling v9 with outdated OpenTelemetry packages
+- Remaining audit findings (zod 3 in `@payloadcms/plugin-mcp`, build/dev-only esbuild, glob and minimatch) need upstream releases
+
 ## 3.38.0
 
 ### Minor Changes
