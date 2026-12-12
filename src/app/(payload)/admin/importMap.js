@@ -74,9 +74,9 @@ import { LogoutButton as LogoutButton_aa8e4427b70b37c7820895ace344eb78 } from '@
 import { SearchButton as SearchButton_3bf5d3e334c5eaf4f0d216451590d3c2 } from '@veiag/payload-cmdk/client'
 import { SecurityNavLinks as SecurityNavLinks_e3642e6c1e5dbb92bcf178f42e87e19e } from '@delmaredigital/payload-better-auth/components/management'
 import { default as default_e5727cf75af5a5f3715e1efb9b6b07eb } from '@/components/NavBadgeProvider'
-import { AdminErrorBoundary as AdminErrorBoundary_e5a9e14bdbe97e70ba60697217fe7688 } from '@payloadcms/plugin-sentry/client'
 import { CommandMenuProviderServer as CommandMenuProviderServer_ce0f74d90e08543ab3d3fb198105be4b } from '@veiag/payload-cmdk/rsc'
 import { default as default_41e34effe3f4ece2ddcb2839119d86bb } from '@/components/BGG'
+import { default as default_dd4a39cf34027be979ddb16b395498ce } from '@/components/Listening'
 import { AuthentikLoginViewWrapper as AuthentikLoginViewWrapper_ec378eedda62e1fa662ddd95e7b51280 } from '@/components/auth/AuthentikLoginViewWrapper'
 import { ApiKeysView as ApiKeysView_6234f869b6abd89bf631f5883bc67bd5 } from '@delmaredigital/payload-better-auth/rsc/api-key'
 import { default as default_838fb0a30eb441ddfea0c8d82d1e35c3 } from '@/components/Dashboard/widgets/AnalyticsWidget'
@@ -163,9 +163,9 @@ export const importMap = {
   "@veiag/payload-cmdk/client#SearchButton": SearchButton_3bf5d3e334c5eaf4f0d216451590d3c2,
   "@delmaredigital/payload-better-auth/components/management#SecurityNavLinks": SecurityNavLinks_e3642e6c1e5dbb92bcf178f42e87e19e,
   "@/components/NavBadgeProvider#default": default_e5727cf75af5a5f3715e1efb9b6b07eb,
-  "@payloadcms/plugin-sentry/client#AdminErrorBoundary": AdminErrorBoundary_e5a9e14bdbe97e70ba60697217fe7688,
   "@veiag/payload-cmdk/rsc#CommandMenuProviderServer": CommandMenuProviderServer_ce0f74d90e08543ab3d3fb198105be4b,
   "@/components/BGG#default": default_41e34effe3f4ece2ddcb2839119d86bb,
+  "@/components/Listening#default": default_dd4a39cf34027be979ddb16b395498ce,
   "@/components/auth/AuthentikLoginViewWrapper#AuthentikLoginViewWrapper": AuthentikLoginViewWrapper_ec378eedda62e1fa662ddd95e7b51280,
   "@delmaredigital/payload-better-auth/rsc/api-key#ApiKeysView": ApiKeysView_6234f869b6abd89bf631f5883bc67bd5,
   "@/components/Dashboard/widgets/AnalyticsWidget#default": default_838fb0a30eb441ddfea0c8d82d1e35c3,

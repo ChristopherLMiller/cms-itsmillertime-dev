@@ -1,3 +1,5 @@
+import { musicbrainzSearch } from '@/lib/listenbrainz/stats';
+
 export type NowPlayingTrack = {
   name: string;
   artist: string;
@@ -25,6 +27,8 @@ type AdditionalInfo = {
 };
 
 export type ListenRaw = {
+  /** Unix seconds; absent on a playing-now listen. */
+  listened_at?: number;
   track_metadata?: {
     track_name?: string;
     artist_name?: string;
@@ -80,15 +84,6 @@ export function coverArtFromListen(listen: ListenRaw): CoverArtRef | null {
   return release ? { releaseMbid: release } : null;
 }
 
-/** MusicBrainz recording search for a listen with no recording MBID. */
-export function musicbrainzSearchUrl(artist: string, track: string): string {
-  const quote = (v: string) => `"${v.replace(/["\\]/g, '')}"`;
-  const query = artist
-    ? `recording:${quote(track)} AND artist:${quote(artist)}`
-    : `recording:${quote(track)}`;
-  return `https://musicbrainz.org/search?${new URLSearchParams({ query, type: 'recording', method: 'advanced' })}`;
-}
-
 /**
  * Normalizes a listen into the widget's track shape. The link is the track's
  * MusicBrainz recording, or a MusicBrainz search when the listen has none.
@@ -108,7 +103,7 @@ export function normalizeListen(listen: ListenRaw, image: string | null): NowPla
     album: text(meta?.release_name) || null,
     url: recording
       ? `https://musicbrainz.org/recording/${recording}`
-      : musicbrainzSearchUrl(artist, name),
+      : musicbrainzSearch('recording', name, artist),
     image,
   };
 }

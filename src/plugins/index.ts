@@ -143,6 +143,12 @@ export const plugins: Plugin[] = [
         group: Groups.pages,
         external: false,
       },
+      {
+        label: 'Listening',
+        href: '/admin/listening',
+        group: Groups.pages,
+        external: false,
+      },
     ],
   }),
   s3Storage({
