@@ -127,7 +127,7 @@ async function attempt(
   try {
     return await lookup(q);
   } catch (error) {
-    console.warn(`Now-playing artwork: ${name} lookup failed:`, error);
+    console.warn(`ListenBrainz artwork: ${name} lookup failed:`, error);
     return null;
   }
 }
@@ -143,4 +143,57 @@ export async function findArtwork(q: ArtworkQuery): Promise<string | null> {
     attempt('iTunes', itunesSong, q),
   ]);
   return album ?? itunes ?? (await attempt('Deezer track', deezerTrack, q));
+}
+
+type ItunesAlbum = { artistName?: unknown; collectionName?: unknown; artworkUrl100?: unknown };
+
+/** iTunes album search by artist + album name. */
+async function itunesAlbum({ artist, album }: ArtworkQuery): Promise<string | null> {
+  if (!album) return null;
+  const params = new URLSearchParams({
+    term: `${artist} ${album}`,
+    media: 'music',
+    entity: 'album',
+    limit: '25',
+  });
+  const body = await getJson(`https://itunes.apple.com/search?${params}`);
+  const results = (body as { results?: unknown } | null)?.results;
+  const hit = (Array.isArray(results) ? (results as ItunesAlbum[]) : []).find(
+    (a) => titlesMatch(str(a.artistName), artist) && titlesMatch(str(a.collectionName), album),
+  );
+  const art = str(hit?.artworkUrl100);
+  return art ? art.replace(/\/\d+x\d+bb\./, '/300x300bb.') : null;
+}
+
+/** Cover for an album (no track): Deezer, then iTunes. */
+export async function findAlbumArtwork(artist: string, album: string): Promise<string | null> {
+  if (!artist.trim() || !album.trim()) return null;
+  const q: ArtworkQuery = { artist, album, track: '' };
+  return (
+    (await attempt('Deezer album', deezerAlbum, q)) ??
+    (await attempt('iTunes album', itunesAlbum, q))
+  );
+}
+
+type DeezerArtist = { name?: unknown; picture_medium?: unknown };
+
+/** Deezer's photo of an artist (an exact name match only), or null. */
+export async function findArtistImage(artist: string): Promise<string | null> {
+  if (!artist.trim()) return null;
+  const q: ArtworkQuery = { artist, album: null, track: '' };
+  return attempt(
+    'Deezer artist',
+    async () => {
+      const body = await getJson(
+        `https://api.deezer.com/search/artist?q=${encodeURIComponent(artist)}&limit=10`,
+      );
+      const hit = deezerData<DeezerArtist>(body).find(
+        (a) => normalizeTitle(str(a.name)) === normalizeTitle(artist),
+      );
+      const image = str(hit?.picture_medium);
+      // Deezer's placeholder for artists with no photo has an empty hash in its path.
+      return image && !image.includes('/artist//') ? image : null;
+    },
+    q,
+  );
 }

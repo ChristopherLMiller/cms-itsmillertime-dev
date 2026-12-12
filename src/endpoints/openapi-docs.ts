@@ -450,7 +450,7 @@ const modelIdBody = {
 export const openapiModelTimeStatus = {
   summary: 'Get the running model timer',
   description:
-    'Admin-only. Returns the running time entry (if any). With `modelId`, also returns that model\'s total and status.',
+    "Admin-only. Returns the running time entry (if any). With `modelId`, also returns that model's total and status.",
   tags: ['Time Tracking'],
   security: adminSecurity,
   parameters: [{ name: 'modelId', in: 'query', required: false, schema: { type: 'integer' } }],
@@ -492,8 +492,7 @@ export const openapiModelTimeStop = {
 
 export const openapiBggCollection = {
   summary: 'BoardGameGeek collection proxy',
-  description:
-    'Public. Fetches a BGG collection with Redis KV stale-while-revalidate caching.',
+  description: 'Public. Fetches a BGG collection with Redis KV stale-while-revalidate caching.',
   tags: ['Integrations'],
   parameters: [
     {
@@ -589,6 +588,64 @@ export const openapiListenbrainzNowPlaying = {
         },
       },
     },
+    '502': { description: 'Upstream ListenBrainz error' },
+    '503': { description: 'ListenBrainz username not configured' },
+  },
+};
+
+export const openapiListenbrainzRecent = {
+  summary: 'ListenBrainz recent listens',
+  description:
+    'Public. The most recent listens with album art, the all-time listen count and the date of the oldest listen, with Redis KV caching (60s).',
+  tags: ['Integrations'],
+  parameters: [
+    {
+      name: 'count',
+      in: 'query',
+      required: false,
+      schema: { type: 'integer', minimum: 1, maximum: 100, default: 25 },
+    },
+  ],
+  responses: {
+    '200': {
+      description: 'Recent listens',
+      content: {
+        'application/json': {
+          schema: {
+            type: 'object',
+            properties: {
+              totalListens: { type: 'integer', nullable: true },
+              firstListenAt: { type: 'integer', nullable: true },
+              listens: { type: 'array', items: { type: 'object' } },
+            },
+          },
+        },
+      },
+    },
+    '502': { description: 'Upstream ListenBrainz error' },
+    '503': { description: 'ListenBrainz username not configured' },
+  },
+};
+
+export const openapiListenbrainzStats = {
+  summary: 'ListenBrainz listening stats',
+  description:
+    'Public. Top artists, albums and tracks, listening activity and an hour-of-week grid for a range, with Redis KV caching (1h). Lists are null while ListenBrainz has not calculated the range yet.',
+  tags: ['Integrations'],
+  parameters: [
+    {
+      name: 'range',
+      in: 'query',
+      required: false,
+      schema: {
+        type: 'string',
+        enum: ['this_week', 'this_month', 'this_year', 'all_time'],
+        default: 'this_month',
+      },
+    },
+  ],
+  responses: {
+    '200': { description: 'Stats for the range' },
     '502': { description: 'Upstream ListenBrainz error' },
     '503': { description: 'ListenBrainz username not configured' },
   },

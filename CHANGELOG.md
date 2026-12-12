@@ -1,5 +1,14 @@
 # cms-itsmillertime-dev
 
+## 3.41.0
+
+### Minor Changes
+
+- New public endpoints for the site's listening page: `GET /api/listenbrainz/recent?count=` (recent listens with album art, all-time listen count and first-listen date; cached 60s) and `GET /api/listenbrainz/stats?range=this_week|this_month|this_year|all_time` (top artists, albums and tracks with art, listening activity, an hour-of-week grid in `LISTENBRAINZ_TIMEZONE` (default America/New_York), and listen counts for the range and the period before; cached 1h). Ranges ListenBrainz hasn't calculated yet come back with null lists
+- New **Listening** admin view (`/admin/listening`, under Pages next to Board Games): total listens at the top, stats with a range switcher, and the last 50 plays
+- Artist photos (Deezer) and album covers (Deezer, then iTunes, then Cover Art Archive) are cached per item in Redis
+- The ListenBrainz endpoints now share their config, CORS, caching and image helpers (`src/lib/listenbrainz/api.ts`, `images.ts`)
+
 ## 3.40.0
 
 ### Minor Changes

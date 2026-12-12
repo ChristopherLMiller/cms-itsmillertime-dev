@@ -58,6 +58,10 @@ import {
 import { contactFormHandler } from './endpoints/contact-form';
 import { galleryProductRequestHandler } from './endpoints/gallery-product-request';
 import { galleryImageTrackingHandler } from './endpoints/gallery-image-tracking';
+import {
+  listenbrainzRecentHandler,
+  listenbrainzStatsHandler,
+} from './endpoints/listenbrainz-listening';
 import { listenbrainzNowPlayingHandler } from './endpoints/listenbrainz-now-playing';
 import { emailPreviewHandler } from './endpoints/email-preview';
 import { queueExifHandler } from './endpoints/queue-exif';
@@ -84,6 +88,8 @@ import {
   openapiGalleryImageTracking,
   openapiHealth,
   openapiListenbrainzNowPlaying,
+  openapiListenbrainzRecent,
+  openapiListenbrainzStats,
   openapiEmailPreview,
   openapiQueueExif,
   openapiMedusaCollectionsGet,
@@ -373,6 +379,18 @@ export default buildConfig({
       custom: { openapi: openapiListenbrainzNowPlaying },
     },
     {
+      path: '/listenbrainz/recent',
+      method: 'get',
+      handler: listenbrainzRecentHandler,
+      custom: { openapi: openapiListenbrainzRecent },
+    },
+    {
+      path: '/listenbrainz/stats',
+      method: 'get',
+      handler: listenbrainzStatsHandler,
+      custom: { openapi: openapiListenbrainzStats },
+    },
+    {
       path: '/email-preview',
       method: 'get',
       handler: emailPreviewHandler,
@@ -489,6 +507,10 @@ export default buildConfig({
         bgg: {
           Component: '@/components/BGG',
           path: '/bgg',
+        },
+        listening: {
+          Component: '@/components/Listening',
+          path: '/listening',
         },
       },
     },
