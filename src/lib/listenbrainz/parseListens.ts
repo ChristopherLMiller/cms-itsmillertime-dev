@@ -80,27 +80,35 @@ export function coverArtFromListen(listen: ListenRaw): CoverArtRef | null {
   return release ? { releaseMbid: release } : null;
 }
 
+/** MusicBrainz recording search for a listen with no recording MBID. */
+export function musicbrainzSearchUrl(artist: string, track: string): string {
+  const quote = (v: string) => `"${v.replace(/["\\]/g, '')}"`;
+  const query = artist
+    ? `recording:${quote(track)} AND artist:${quote(artist)}`
+    : `recording:${quote(track)}`;
+  return `https://musicbrainz.org/search?${new URLSearchParams({ query, type: 'recording', method: 'advanced' })}`;
+}
+
 /**
- * Normalizes a listen into the widget's track shape. `profileUrl` is the link
- * used when the listen has no MusicBrainz recording to point at.
+ * Normalizes a listen into the widget's track shape. The link is the track's
+ * MusicBrainz recording, or a MusicBrainz search when the listen has none.
  */
-export function normalizeListen(
-  listen: ListenRaw,
-  profileUrl: string,
-  image: string | null,
-): NowPlayingTrack | null {
+export function normalizeListen(listen: ListenRaw, image: string | null): NowPlayingTrack | null {
   const meta = listen.track_metadata;
   const name = text(meta?.track_name);
   if (!name) return null;
+  const artist = text(meta?.artist_name);
 
   const recording =
     mbid(meta?.mbid_mapping?.recording_mbid) ?? mbid(meta?.additional_info?.recording_mbid);
 
   return {
     name,
-    artist: text(meta?.artist_name),
+    artist,
     album: text(meta?.release_name) || null,
-    url: recording ? `https://musicbrainz.org/recording/${recording}` : profileUrl,
+    url: recording
+      ? `https://musicbrainz.org/recording/${recording}`
+      : musicbrainzSearchUrl(artist, name),
     image,
   };
 }

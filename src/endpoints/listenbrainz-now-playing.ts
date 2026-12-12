@@ -1,4 +1,5 @@
 import { getTrustedOrigins } from '@/lib/auth/trustedOrigins';
+import { findArtwork, normalizeTitle } from '@/lib/listenbrainz/artwork';
 import {
   coverArtFromListen,
   coverArtUrl,
@@ -18,8 +19,11 @@ import { headersWithCors } from 'payload';
  *
  * Reads the username (and optional user token) from Site Settings → ListenBrainz,
  * falling back to LISTENBRAINZ_USERNAME / LISTENBRAINZ_TOKEN. Public profiles
- * need no token; with one, cover art is also looked up for listens that carry
- * no MusicBrainz release.
+ * need no token.
+ *
+ * Album art comes from Deezer / iTunes (see lib/listenbrainz/artwork), cached
+ * per track; Cover Art Archive via ListenBrainz's MusicBrainz mapping is the
+ * fallback (with a token, also for listens that carry no MusicBrainz release).
  *
  * CORS: uses Payload `headersWithCors`, then upgrades Allow-Origin when the
  * request Origin is a trusted / *.itsmillertime.dev preview host.
@@ -31,6 +35,12 @@ const FRESH_MS = 30 * 1000;
 /** On an upstream error, a cached result older than this is not served. */
 const STALE_MAX_MS = 10 * 60 * 1000;
 const UPSTREAM_TIMEOUT_MS = 5000;
+const ART_CACHE_PREFIX = 'payload:listenbrainz:v1:art:';
+const ART_FOUND_MS = 30 * 24 * 60 * 60 * 1000;
+/** A track with no art found is looked up again after this. */
+const ART_MISSING_MS = 24 * 60 * 60 * 1000;
+
+type ArtCacheEntry = { image: string | null; fetchedAt: number };
 
 type CacheEntry = {
   data: NowPlayingResponse;
@@ -145,12 +155,48 @@ async function lookupCoverArt(listen: ListenRaw, token: string): Promise<CoverAr
   }
 }
 
-async function fetchNowPlaying({
-  username,
-  token,
-}: ListenBrainzConfig): Promise<NowPlayingResponse> {
+/** ListenBrainz's own cover art: the listen's MusicBrainz release, else a metadata lookup. */
+async function coverArtArchiveImage(listen: ListenRaw, token: string): Promise<string | null> {
+  const art = coverArtFromListen(listen) ?? (await lookupCoverArt(listen, token));
+  return art ? coverArtUrl(art) : null;
+}
+
+/** Album art for a listen, cached in KV per artist / album / track. */
+async function artworkFor(
+  req: PayloadRequest,
+  listen: ListenRaw,
+  token: string,
+): Promise<string | null> {
+  const meta = listen.track_metadata;
+  const artist = meta?.artist_name?.trim() ?? '';
+  const track = meta?.track_name?.trim() ?? '';
+  const album = meta?.release_name?.trim() || null;
+  const key = `${ART_CACHE_PREFIX}${[artist, album ?? '', track].map(normalizeTitle).join('|')}`;
+  const kv = req.payload.kv;
+
+  try {
+    const cached = (await kv.get(key)) as ArtCacheEntry | null;
+    const ttl = cached?.image ? ART_FOUND_MS : ART_MISSING_MS;
+    if (cached && Date.now() - cached.fetchedAt < ttl) return cached.image;
+  } catch (error) {
+    console.error('ListenBrainz now-playing: art cache read failed:', error);
+  }
+
+  const image =
+    (await findArtwork({ artist, track, album })) ?? (await coverArtArchiveImage(listen, token));
+  try {
+    await kv.set(key, { image, fetchedAt: Date.now() } satisfies ArtCacheEntry);
+  } catch (error) {
+    console.error('ListenBrainz now-playing: art cache write failed:', error);
+  }
+  return image;
+}
+
+async function fetchNowPlaying(
+  req: PayloadRequest,
+  { username, token }: ListenBrainzConfig,
+): Promise<NowPlayingResponse> {
   const user = encodeURIComponent(username);
-  const profileUrl = `https://listenbrainz.org/user/${user}/`;
 
   let listen = firstListen(await getJson(`/user/${user}/playing-now`, token));
   const isPlaying = Boolean(listen);
@@ -159,8 +205,7 @@ async function fetchNowPlaying({
   }
   if (!listen) return { isPlaying: false, track: null };
 
-  const art = coverArtFromListen(listen) ?? (await lookupCoverArt(listen, token));
-  const track = normalizeListen(listen, profileUrl, art ? coverArtUrl(art) : null);
+  const track = normalizeListen(listen, await artworkFor(req, listen, token));
   return { isPlaying: isPlaying && Boolean(track), track };
 }
 
@@ -189,7 +234,7 @@ export async function listenbrainzNowPlayingHandler(req: PayloadRequest): Promis
   }
 
   try {
-    const data = await fetchNowPlaying(config);
+    const data = await fetchNowPlaying(req, config);
     try {
       await kv.set(CACHE_KEY, { data, fetchedAt: Date.now() } satisfies CacheEntry);
     } catch (error) {
