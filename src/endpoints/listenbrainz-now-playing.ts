@@ -36,9 +36,11 @@ async function fetchNowPlaying(
 export function listenbrainzNowPlayingHandler(req: PayloadRequest): Promise<Response> {
   return cachedResponse(req, {
     key: CACHE_KEY,
-    freshMs: 30 * 1000,
+    // Short, so the site's live poller (every 5s while playing) sees track changes promptly.
+    // The site polls on behalf of all visitors, so ListenBrainz still sees few requests.
+    freshMs: 4 * 1000,
     staleMaxMs: 10 * 60 * 1000,
-    cacheControl: 'public, max-age=15, stale-while-revalidate=60',
+    cacheControl: 'public, max-age=4, stale-while-revalidate=30',
     empty: { isPlaying: false, track: null } satisfies NowPlayingResponse,
     load: (config) => fetchNowPlaying(req, config),
   });

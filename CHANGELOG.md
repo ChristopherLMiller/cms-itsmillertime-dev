@@ -1,5 +1,11 @@
 # cms-itsmillertime-dev
 
+## 3.41.2
+
+### Patch Changes
+
+- Now playing: cache for 4s instead of 30s, so the site's live poller (every 5s while something is playing, 15s otherwise) picks up track changes within seconds. The site polls once for all visitors, so ListenBrainz traffic stays low
+
 ## 3.41.1
 
 ### Patch Changes
