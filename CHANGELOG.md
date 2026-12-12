@@ -1,5 +1,12 @@
 # cms-itsmillertime-dev
 
+## 3.40.0
+
+### Minor Changes
+
+- Now playing: album art comes from Deezer, then iTunes, matched on the scrobbled artist and album or track, and is cached per track in Redis (30 days, or 1 day when nothing was found). ListenBrainz's MusicBrainz mapping (Cover Art Archive) is now only the fallback, because it often picked the wrong release
+- Now playing: a track without a MusicBrainz recording links to a MusicBrainz search for it instead of the ListenBrainz profile
+
 ## 3.39.1
 
 ### Patch Changes
