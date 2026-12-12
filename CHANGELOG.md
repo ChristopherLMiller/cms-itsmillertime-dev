@@ -1,5 +1,11 @@
 # cms-itsmillertime-dev
 
+## 3.41.1
+
+### Patch Changes
+
+- Restore the Sentry `AdminErrorBoundary` entry in the admin import map. 3.41.0 regenerated the map outside production, where the Sentry plugin is disabled, so the entry was dropped and production logged "PayloadComponent not found in importMap"
+
 ## 3.41.0
 
 ### Minor Changes
