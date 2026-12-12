@@ -73,6 +73,8 @@ Collections, globals, and auth are documented automatically. Custom routes:
 | `POST` | `/api/gallery-image-tracking` | Public | Increments gallery tracking counters |
 | `GET` | `/api/bgg/collection` | Public | BGG collection proxy (Redis KV cache) |
 | `GET` | `/api/listenbrainz/now-playing` | Public | ListenBrainz now-playing (Redis KV cache) |
+| `GET` | `/api/listenbrainz/recent` | Public | Recent listens + listen count (Redis KV cache) |
+| `GET` | `/api/listenbrainz/stats` | Public | Top artists / albums / tracks and activity for a range (Redis KV cache) |
 | `GET` | `/api/medusa/product/status` | Admin | Linked Medusa product status |
 | `POST` | `/api/medusa/product/status` | Admin | Set draft/published |
 | `POST` | `/api/medusa/product/create` | Admin | Create Medusa product from gallery image |
@@ -152,6 +154,8 @@ RESEND_API_KEY=your-resend-key
 LISTENBRAINZ_USERNAME=your-listenbrainz-username
 # Optional user token: higher rate limits + cover art lookups
 LISTENBRAINZ_TOKEN=
+# Time zone for the listening page's hour-of-day chart (default America/New_York)
+LISTENBRAINZ_TIMEZONE=
 
 # Site settings secrets (AES-256-GCM). Same value on www. 32 bytes as 64 hex chars:
 #   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
