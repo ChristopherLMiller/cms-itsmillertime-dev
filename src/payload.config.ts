@@ -63,6 +63,12 @@ import {
   listenbrainzStatsHandler,
 } from './endpoints/listenbrainz-listening';
 import { listenbrainzNowPlayingHandler } from './endpoints/listenbrainz-now-playing';
+import { musicAssistantArtworkHandler } from './endpoints/music-assistant-artwork';
+import {
+  musicAssistantNowPlayingHandler,
+  musicAssistantNowPlayingStreamHandler,
+} from './endpoints/music-assistant-now-playing';
+import { musicAssistantWebhookHandler } from './endpoints/music-assistant-webhook';
 import { emailPreviewHandler } from './endpoints/email-preview';
 import { queueExifHandler } from './endpoints/queue-exif';
 import {
@@ -90,6 +96,10 @@ import {
   openapiListenbrainzNowPlaying,
   openapiListenbrainzRecent,
   openapiListenbrainzStats,
+  openapiMusicAssistantArtwork,
+  openapiMusicAssistantNowPlaying,
+  openapiMusicAssistantNowPlayingStream,
+  openapiMusicAssistantWebhook,
   openapiEmailPreview,
   openapiQueueExif,
   openapiMedusaCollectionsGet,
@@ -389,6 +399,30 @@ export default buildConfig({
       method: 'get',
       handler: listenbrainzStatsHandler,
       custom: { openapi: openapiListenbrainzStats },
+    },
+    {
+      path: '/music-assistant/webhook',
+      method: 'post',
+      handler: musicAssistantWebhookHandler,
+      custom: { openapi: openapiMusicAssistantWebhook },
+    },
+    {
+      path: '/music-assistant/artwork/:file',
+      method: 'get',
+      handler: musicAssistantArtworkHandler,
+      custom: { openapi: openapiMusicAssistantArtwork },
+    },
+    {
+      path: '/music-assistant/now-playing',
+      method: 'get',
+      handler: musicAssistantNowPlayingHandler,
+      custom: { openapi: openapiMusicAssistantNowPlaying },
+    },
+    {
+      path: '/music-assistant/now-playing/stream',
+      method: 'get',
+      handler: musicAssistantNowPlayingStreamHandler,
+      custom: { openapi: openapiMusicAssistantNowPlayingStream },
     },
     {
       path: '/email-preview',

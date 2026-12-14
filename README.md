@@ -157,6 +157,11 @@ LISTENBRAINZ_TOKEN=
 # Time zone for the listening page's hour-of-day chart (default America/New_York)
 LISTENBRAINZ_TIMEZONE=
 
+# Music Assistant "Webhook events" plugin: the agent's signing secret.
+# Point the agent at https://<cms>/api/music-assistant/webhook. Unset = webhooks refused.
+# Live state is kept in REDIS_URL; clients read /api/music-assistant/now-playing(/stream).
+MUSIC_ASSISTANT_WEBHOOK_SECRET=
+
 # Site settings secrets (AES-256-GCM). Same value on www. 32 bytes as 64 hex chars:
 #   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 SETTINGS_ENCRYPTION_KEY=
