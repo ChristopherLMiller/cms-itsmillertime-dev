@@ -1,5 +1,15 @@
 # cms-itsmillertime-dev
 
+## 3.42.0
+
+### Minor Changes
+
+- New `POST /api/music-assistant/webhook`: a receiver for the Music Assistant [Webhook events](https://github.com/ChristopherLMiller/ma-webhook-events) plugin. Requests must be signed with `MUSIC_ASSISTANT_WEBHOOK_SECRET` (the agent's signing secret); unknown events are acknowledged and ignored, so more handlers can be added per event
+- The receiver keeps each player's now playing in Redis (`track_changed`, `playback_state_changed`, `seek`, `queue_ended`, `power_changed`), deduplicating events on `id`
+- New `GET /api/music-assistant/now-playing` (JSON snapshot) and `GET /api/music-assistant/now-playing/stream` (Server-Sent Events: the snapshot on connect and after every change, through Redis pub/sub so it works across containers)
+- Embedded artwork from local files (`track.image_data`) is stored once per image in R2 under `music-cache/artwork/<sha256>.<ext>` and served publicly at `GET /api/music-assistant/artwork/:file` (cached as immutable). It is not a Media document. LAN-only `/imageproxy/` URLs are never passed to clients
+- Adds `ioredis` as a direct dependency (already used by the Redis KV adapter). The ListenBrainz endpoints are unchanged
+
 ## 3.41.2
 
 ### Patch Changes

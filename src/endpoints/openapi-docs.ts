@@ -627,6 +627,62 @@ export const openapiListenbrainzRecent = {
   },
 };
 
+export const openapiMusicAssistantWebhook = {
+  summary: 'Music Assistant webhook receiver',
+  description:
+    'Receives events from the Music Assistant "Webhook events" plugin. Requests must carry X-MA-Timestamp and X-MA-Signature, signed with MUSIC_ASSISTANT_WEBHOOK_SECRET. Playback events update the live now-playing state in Redis; embedded artwork (track.image_data) is stored in R2 under music-cache/artwork/. Events are deduplicated on id.',
+  tags: ['Integrations'],
+  responses: {
+    '204': { description: 'Accepted (also for unknown events and versions)' },
+    '400': { description: 'Not a Music Assistant event' },
+    '401': { description: 'Missing or invalid signature' },
+    '413': { description: 'Body too large' },
+    '500': { description: 'Processing failed; the plugin retries' },
+    '503': { description: 'MUSIC_ASSISTANT_WEBHOOK_SECRET is not set' },
+  },
+};
+
+export const openapiMusicAssistantArtwork = {
+  summary: 'Music Assistant artwork',
+  description:
+    'Public. Artwork stored from Music Assistant webhooks, by content hash. Cached as immutable.',
+  tags: ['Integrations'],
+  parameters: [
+    {
+      name: 'file',
+      in: 'path',
+      required: true,
+      schema: { type: 'string', pattern: '^[0-9a-f]{64}\\.(jpg|png|webp)$' },
+    },
+  ],
+  responses: {
+    '200': { description: 'The image' },
+    '404': { description: 'Unknown file' },
+    '502': { description: 'Storage error' },
+  },
+};
+
+export const openapiMusicAssistantNowPlaying = {
+  summary: 'Music Assistant now playing',
+  description:
+    'Public. Snapshot of what each Music Assistant player is playing, kept from the webhooks. `current` is the player playing most recently, else the one that last played something. Progress: `now - track.startedAt` while state is playing.',
+  tags: ['Integrations'],
+  responses: {
+    '200': { description: '{ isPlaying, current, players[] }' },
+    '503': { description: 'Redis unavailable' },
+  },
+};
+
+export const openapiMusicAssistantNowPlayingStream = {
+  summary: 'Music Assistant now playing (live)',
+  description:
+    'Public. Server-Sent Events: a `now-playing` event carrying the same snapshot as GET /api/music-assistant/now-playing on connect and after every change, plus a keep-alive comment every 25 s. Use `new EventSource(url)`.',
+  tags: ['Integrations'],
+  responses: {
+    '200': { description: 'text/event-stream' },
+  },
+};
+
 export const openapiListenbrainzStats = {
   summary: 'ListenBrainz listening stats',
   description:
