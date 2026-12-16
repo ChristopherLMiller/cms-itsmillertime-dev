@@ -1,5 +1,14 @@
 # cms-itsmillertime-dev
 
+## 3.42.1
+
+### Patch Changes
+
+- Tighten API read access so it matches what the site shows: published posts, pages and projects, and started models. Admins and MCP API keys keep full access
+- Users can read their own account; account, session, garden and search index collections are otherwise admin-only
+- Enforce a page's `visibility` and `permittedRoles` settings in the API
+- `RBAC` denies access when one of its filters throws
+
 ## 3.42.0
 
 ### Minor Changes

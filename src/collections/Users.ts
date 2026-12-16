@@ -2,7 +2,8 @@ import type { CollectionConfig } from 'payload';
 import { Groups } from './shared/groups';
 import { betterAuthStrategy } from '@delmaredigital/payload-better-auth';
 import { RBAC } from '@/access/RBAC';
-import { allowAll } from '@/access/methods/allowAll';
+import { authenticated } from '@/access/methods/authenticated';
+import { selfFilter } from '@/access/filters/selfFilter';
 import { allowedRoles } from '@/access/methods/allowedRoles';
 
 export const Users: CollectionConfig = {
@@ -14,7 +15,7 @@ export const Users: CollectionConfig = {
     defaultColumns: ['displayName', 'email', 'roles', 'showNSFW'],
   },
   access: {
-    read: RBAC(allowAll(), [], 'users', 'read'),
+    read: RBAC(authenticated(), [selfFilter], 'users', 'read'),
     create: RBAC(allowedRoles(['admin']), [], 'users', 'create'),
     update: RBAC(allowedRoles(['admin']), [], 'users', 'update'),
     delete: RBAC(allowedRoles(['admin']), [], 'users', 'delete'),

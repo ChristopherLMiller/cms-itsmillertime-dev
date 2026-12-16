@@ -54,6 +54,12 @@ export const plugins: Plugin[] = [
     defaultPriorities: {
       posts: 20,
     },
+    // The index holds titles of drafts and gardens; the plugin default is public.
+    searchOverrides: {
+      access: {
+        read: allowedRoles(['admin']),
+      },
+    },
   }),
   sentryPlugin({
     enabled: process.env.NODE_ENV === 'production',

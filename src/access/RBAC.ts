@@ -48,6 +48,9 @@ export function RBAC(
       }
     });
 
+    // A filter that failed can't restrict anything, so deny instead of returning everything.
+    if (filterResults.some((r) => r.status === 'rejected')) return false;
+
     // Step 4: If there are no wheres, just return true
     if (wheres.length === 0) return true;
 
