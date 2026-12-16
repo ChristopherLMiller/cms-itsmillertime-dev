@@ -10,8 +10,6 @@ import {
   createBetterAuthPlugin,
   hasRole,
   isAdmin,
-  isAdminOrSelf,
-  isAuthenticated,
   payloadAdapter,
 } from '@delmaredigital/payload-better-auth';
 import { CollectionSlug } from 'payload';
@@ -30,9 +28,9 @@ export function betterAuthPlugin() {
     betterAuthCollections({
       betterAuthOptions: createBetterAuthOptions(),
       access: {
-        read: isAuthenticated(),
+        read: isAdmin(),
         create: hasRole(['admin']),
-        update: isAdminOrSelf(),
+        update: isAdmin(),
         delete: isAdmin(),
       },
       skipCollections: ['user'],

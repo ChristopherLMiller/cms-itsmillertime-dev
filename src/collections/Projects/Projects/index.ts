@@ -1,4 +1,5 @@
 import { RBAC } from '@/access/RBAC';
+import { publishedFilter } from '@/access/filters/publishedFilter';
 import { allowAll } from '@/access/methods/allowAll';
 import { allowedRoles } from '@/access/methods/allowedRoles';
 import { Groups } from '@/collections/shared/groups';
@@ -9,7 +10,7 @@ import { CollectionConfig } from 'payload';
 export const Projects: CollectionConfig<'projects'> = {
   slug: 'projects',
   access: {
-    read: RBAC(allowAll(), [], 'projects', 'read'),
+    read: RBAC(allowAll(), [publishedFilter], 'projects', 'read'),
     create: RBAC(allowedRoles(['admin']), [], 'projects', 'create'),
     update: RBAC(allowedRoles(['admin']), [], 'projects', 'update'),
     delete: RBAC(allowedRoles(['admin']), [], 'projects', 'delete'),
