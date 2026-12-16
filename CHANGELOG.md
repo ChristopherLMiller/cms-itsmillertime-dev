@@ -1,5 +1,12 @@
 # cms-itsmillertime-dev
 
+## 3.42.2
+
+### Patch Changes
+
+- Limit the public contact form and gallery product request endpoints to 30 submissions an hour per address, counted in Redis. If Redis is unavailable, submissions still go through
+- Send security headers on every response: HSTS, `nosniff`, a referrer policy, and no framing by other sites
+
 ## 3.42.1
 
 ### Patch Changes
