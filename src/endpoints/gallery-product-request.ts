@@ -1,4 +1,5 @@
 import type { PayloadRequest } from 'payload';
+import { limitFormSubmissions } from '../utilities/rateLimit';
 import {
   galleryImageCmsUrl,
   galleryImageEmailSrc,
@@ -18,6 +19,9 @@ export async function galleryProductRequestHandler(req: PayloadRequest): Promise
   if (req.method !== 'POST') {
     return Response.json({ error: 'Method not allowed' }, { status: 405 });
   }
+
+  const limited = await limitFormSubmissions(req, 'product-request');
+  if (limited) return limited;
 
   const parseJson = req.json;
   if (!parseJson) {

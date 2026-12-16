@@ -1,10 +1,14 @@
 import type { PayloadRequest } from 'payload';
+import { limitFormSubmissions } from '../utilities/rateLimit';
 import { parseContactFormBody } from '../utilities/sanitizeContactForm';
 
 export async function contactFormHandler(req: PayloadRequest): Promise<Response> {
   if (req.method !== 'POST') {
     return Response.json({ error: 'Method not allowed' }, { status: 405 });
   }
+
+  const limited = await limitFormSubmissions(req, 'contact');
+  if (limited) return limited;
 
   const parseJson = req.json;
   if (!parseJson) {
