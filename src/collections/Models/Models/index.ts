@@ -1,4 +1,5 @@
 import { RBAC } from '@/access/RBAC';
+import { startedModelFilter } from '@/access/filters/startedModelFilter';
 import { allowAll } from '@/access/methods/allowAll';
 import { allowedRoles } from '@/access/methods/allowedRoles';
 import { Groups } from '@/collections/shared/groups';
@@ -22,7 +23,7 @@ import { stopTimerOnComplete } from './hooks/stopTimerOnComplete';
 export const Models: CollectionConfig<'models'> = {
   slug: 'models',
   access: {
-    read: RBAC(allowAll(), [], 'models', 'read'),
+    read: RBAC(allowAll(), [startedModelFilter], 'models', 'read'),
     create: RBAC(allowedRoles(['admin']), [], 'models', 'create'),
     update: RBAC(allowedRoles(['admin']), [], 'models', 'update'),
     delete: RBAC(allowedRoles(['admin']), [], 'models', 'delete'),

@@ -1,5 +1,4 @@
 import { RBAC } from '@/access/RBAC';
-import { allowAll } from '@/access/methods/allowAll';
 import { allowedRoles } from '@/access/methods/allowedRoles';
 import { slugField } from '@/fields/slug';
 import {
@@ -16,7 +15,8 @@ import { Groups } from './shared/groups';
 export const Gardens: CollectionConfig<'gardens'> = {
   slug: 'gardens',
   access: {
-    read: RBAC(allowAll(), [], 'gardens', 'read'),
+    // The site only shows gardens to admins.
+    read: RBAC(allowedRoles(['admin']), [], 'gardens', 'read'),
     create: RBAC(allowedRoles(['admin']), [], 'gardens', 'create'),
     update: RBAC(allowedRoles(['admin']), [], 'gardens', 'update'),
     delete: RBAC(allowedRoles(['admin']), [], 'gardens', 'delete'),

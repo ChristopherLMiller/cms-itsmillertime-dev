@@ -1,4 +1,5 @@
 import { RBAC } from '@/access/RBAC';
+import { publishedFilter } from '@/access/filters/publishedFilter';
 import { allowAll } from '@/access/methods/allowAll';
 import { allowedRoles } from '@/access/methods/allowedRoles';
 import { Groups } from '@/collections/shared/groups';
@@ -25,7 +26,7 @@ const AUTOSAVE_INTERVAL_MS = 2000;
 export const Posts: CollectionConfig<'posts'> = {
   slug: 'posts',
   access: {
-    read: RBAC(allowAll(), [], 'posts', 'read'),
+    read: RBAC(allowAll(), [publishedFilter], 'posts', 'read'),
     create: RBAC(allowedRoles(['admin']), [], 'posts', 'create'),
     update: RBAC(allowedRoles(['admin']), [], 'posts', 'update'),
     delete: RBAC(allowedRoles(['admin']), [], 'posts', 'delete'),

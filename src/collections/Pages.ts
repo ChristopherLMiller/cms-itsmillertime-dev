@@ -1,4 +1,6 @@
 import { RBAC } from '@/access/RBAC';
+import { pageVisibilityFilter } from '@/access/filters/pageVisibilityFilter';
+import { publishedFilter } from '@/access/filters/publishedFilter';
 import { allowAll } from '@/access/methods/allowAll';
 import { allowedRoles } from '@/access/methods/allowedRoles';
 import { slugField } from '@/fields/slug';
@@ -22,7 +24,7 @@ import { Groups } from './shared/groups';
 export const Pages: CollectionConfig<'pages'> = {
   slug: 'pages',
   access: {
-    read: RBAC(allowAll(), [], 'pages', 'read'),
+    read: RBAC(allowAll(), [publishedFilter, pageVisibilityFilter], 'pages', 'read'),
     create: RBAC(allowedRoles(['admin']), [], 'pages', 'create'),
     update: RBAC(allowedRoles(['admin']), [], 'pages', 'update'),
     delete: RBAC(allowedRoles(['admin']), [], 'pages', 'delete'),
