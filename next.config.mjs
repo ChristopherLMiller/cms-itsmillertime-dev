@@ -30,8 +30,9 @@ const nextConfig = {
     return [
       {
         source: '/',
-        destination: '/admin',
-        permanent: true,
+        // The CMS has no public homepage. Temporary, so browsers don't cache it.
+        destination: process.env.NEXT_PUBLIC_FRONTEND_URL || 'https://www.itsmillertime.dev',
+        permanent: false,
       },
     ];
   },

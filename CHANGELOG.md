@@ -1,5 +1,13 @@
 # cms-itsmillertime-dev
 
+## 3.43.0
+
+### Minor Changes
+
+- `/` now redirects (temporarily) to the public site instead of `/admin`
+- Login page: ItsMillerTime logo, name, colors and a short description, plus a link back to the public site, on both the Authentik and local login views
+- Admin metadata: titles end in "ItsMillerTime CMS", with our own favicon and share image. Payload's "Payload App" defaults and a `localhost:3000` share image URL were being served in production
+
 ## 3.42.2
 
 ### Patch Changes

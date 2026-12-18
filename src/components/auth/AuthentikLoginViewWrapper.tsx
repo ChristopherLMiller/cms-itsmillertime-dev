@@ -26,7 +26,7 @@ export async function AuthentikLoginViewWrapper({ initPageResult }: AdminViewSer
   return (
     <AuthentikLoginView
       authentikEnabled={authentikEnabled}
-      title={loginConfig.title ?? 'Admin Login'}
+      title={loginConfig.title ?? 'ItsMillerTime CMS'}
       afterLoginPath={loginConfig.afterLoginPath ?? '/admin'}
       requiredRole={loginConfig.requiredRole ?? ['admin']}
       requireAllRoles={loginConfig.requireAllRoles ?? false}
