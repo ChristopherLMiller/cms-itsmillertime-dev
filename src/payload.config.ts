@@ -142,6 +142,7 @@ import { allowedRoles } from './access/methods/allowedRoles';
 import { trustedOriginsArray } from './lib/auth/trustedOrigins';
 import { sanitizeExifForStorage } from './utilities/sanitizeExif';
 import { DEFAULT_FROM_ADDRESS, DEFAULT_FROM_NAME, emailFrom } from './utilities/emailFrom';
+import { cmsBaseUrl } from './utilities/productRequestUrls';
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -446,6 +447,27 @@ export default buildConfig({
   csrf: trustedOriginsArray,
   admin: {
     user: 'users',
+    meta: {
+      titleSuffix: '- ItsMillerTime CMS',
+      description: 'The content manager behind itsmillertime.dev. For site administrators only.',
+      icons: [
+        { rel: 'icon', type: 'image/png', sizes: '32x32', url: '/branding/favicon_32x32.png' },
+      ],
+      // Without these, Payload's "Payload App" defaults and a localhost image URL are served.
+      defaultOGImageType: 'off',
+      openGraph: {
+        siteName: 'ItsMillerTime CMS',
+        description: 'The content manager behind itsmillertime.dev. For site administrators only.',
+        images: [
+          {
+            url: `${cmsBaseUrl()}/branding/logo_300.png`,
+            width: 300,
+            height: 300,
+            alt: 'ItsMillerTime logo',
+          },
+        ],
+      },
+    },
     importMap: {
       baseDir: path.resolve(dirname),
     },

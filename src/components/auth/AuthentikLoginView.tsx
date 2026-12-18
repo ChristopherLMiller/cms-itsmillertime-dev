@@ -6,6 +6,8 @@ import { LoginView, type LoginViewProps } from '@delmaredigital/payload-better-a
 import { AUTHENTIK_PROVIDER_ID } from '@/lib/auth/authentik-constants';
 import { authClient } from '@/lib/auth/auth-client';
 import { fetchMergedSessionUser } from '@/lib/auth/mergePayloadUser';
+import { LoginBrand, LoginShell } from './LoginBrand';
+import styles from './LoginBrand.module.css';
 
 type AuthentikLoginViewProps = Omit<LoginViewProps, 'authClient' | 'logo' | 'socialProviders'> & {
   authentikEnabled: boolean;
@@ -69,7 +71,7 @@ function checkUserRoles(
 
 export function AuthentikLoginView({
   authentikEnabled,
-  title = 'Admin Login',
+  title = 'ItsMillerTime CMS',
   afterLoginPath = '/admin',
   requiredRole = ['admin'],
   requireAllRoles = false,
@@ -211,67 +213,116 @@ export function AuthentikLoginView({
 
   if (!authentikEnabled || showLocal) {
     return (
-      <div>
-        {authentikEnabled && (
-          <div
-            style={{
-              position: 'fixed',
-              top: 'calc(var(--base) * 1)',
-              left: 0,
-              right: 0,
-              zIndex: 10,
-              textAlign: 'center',
-            }}
-          >
-            <button
-              type="button"
-              onClick={backToAuthentik}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: 'var(--theme-text)',
-                opacity: 0.8,
-                cursor: 'pointer',
-                fontSize: 'var(--font-size-small)',
-                textDecoration: 'underline',
-              }}
-            >
-              ← Back to Authentik login
+      <LoginShell
+        action={
+          authentikEnabled && (
+            <button type="button" className={styles.topLink} onClick={backToAuthentik}>
+              Back to Authentik login
             </button>
-          </div>
-        )}
+          )
+        }
+      >
         <LoginView
           {...loginProps}
-          title={authentikEnabled ? 'Local login' : title}
+          logo={<LoginBrand name={title} />}
+          title={authentikEnabled ? 'Local login' : 'Sign in'}
           afterLoginPath={afterLoginPath}
           requiredRole={requiredRole}
           requireAllRoles={requireAllRoles}
           authClient={authClient}
           socialProviders={[]}
         />
-      </div>
+      </LoginShell>
     );
   }
 
   if (checkingSession) {
     return (
-      <div
-        style={{
-          minHeight: '100vh',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          background: 'var(--theme-bg)',
-          color: 'var(--theme-text)',
-        }}
-      >
-        Completing sign-in…
-      </div>
+      <LoginShell>
+        <div
+          style={{
+            minHeight: '100vh',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            background: 'var(--theme-bg)',
+            color: '#fff',
+          }}
+        >
+          Completing sign-in…
+        </div>
+      </LoginShell>
     );
   }
 
   if (accessDenied) {
     return (
+      <LoginShell>
+        <div
+          style={{
+            minHeight: '100vh',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            background: 'var(--theme-bg)',
+            padding: 'var(--base)',
+          }}
+        >
+          <div
+            style={{
+              width: '100%',
+              maxWidth: '400px',
+              padding: 'calc(var(--base) * 2)',
+              borderRadius: 'var(--style-radius-m)',
+              background: 'var(--theme-elevation-50)',
+              boxShadow: '0 2px 20px rgba(0, 0, 0, 0.1)',
+              textAlign: 'center',
+            }}
+          >
+            <h1
+              style={{
+                color: 'var(--theme-error-500)',
+                fontSize: 'var(--font-size-h3)',
+                fontWeight: 600,
+                margin: '0 0 var(--base) 0',
+              }}
+            >
+              Access Denied
+            </h1>
+            <p
+              style={{
+                color: 'var(--theme-text)',
+                opacity: 0.8,
+                marginBottom: 'calc(var(--base) * 1.5)',
+                fontSize: 'var(--font-size-small)',
+              }}
+            >
+              You signed in with Authentik, but this account does not have admin access in Payload.
+              Ensure your Authentik user is in the <code>admin</code> group, then sign in again.
+            </p>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              style={{
+                padding: 'calc(var(--base) * 0.75) calc(var(--base) * 1.5)',
+                background: 'var(--theme-elevation-150)',
+                border: 'none',
+                borderRadius: 'var(--style-radius-s)',
+                color: 'var(--theme-text)',
+                fontSize: 'var(--font-size-base)',
+                cursor: 'pointer',
+              }}
+            >
+              Sign out and try again
+            </button>
+          </div>
+        </div>
+      </LoginShell>
+    );
+  }
+
+  return (
+    <LoginShell>
       <div
         style={{
           minHeight: '100vh',
@@ -290,172 +341,98 @@ export function AuthentikLoginView({
             borderRadius: 'var(--style-radius-m)',
             background: 'var(--theme-elevation-50)',
             boxShadow: '0 2px 20px rgba(0, 0, 0, 0.1)',
-            textAlign: 'center',
           }}
         >
-          <h1
+          <LoginBrand name={title} as="h1" />
+
+          {authentikError && (
+            <div
+              role="alert"
+              style={{
+                marginBottom: 'calc(var(--base) * 1)',
+                padding: 'calc(var(--base) * 0.75)',
+                borderRadius: 'var(--style-radius-s)',
+                background: 'var(--theme-error-100, #fee2e2)',
+                color: 'var(--theme-error-750, #991b1b)',
+                fontSize: 'var(--font-size-small)',
+              }}
+            >
+              <div>{authentikError}</div>
+              {oauthErrorCode && (
+                <div style={{ marginTop: '0.5em', opacity: 0.8, fontFamily: 'monospace' }}>
+                  error={oauthErrorCode}
+                </div>
+              )}
+            </div>
+          )}
+
+          <button
+            type="button"
+            disabled={authentikLoading}
+            onClick={handleAuthentikSignIn}
+            className={styles.primary}
             style={{
-              color: 'var(--theme-error-500)',
-              fontSize: 'var(--font-size-h3)',
-              fontWeight: 600,
-              margin: '0 0 var(--base) 0',
+              width: '100%',
+              padding: 'calc(var(--base) * 0.75)',
+              borderRadius: 'var(--style-radius-s)',
+              fontSize: 'var(--font-size-base)',
+              fontWeight: 500,
+              cursor: authentikLoading ? 'not-allowed' : 'pointer',
+              opacity: authentikLoading ? 0.7 : 1,
+              border: 'none',
             }}
           >
-            Access Denied
-          </h1>
+            {authentikLoading ? 'Redirecting to Authentik…' : 'Continue with Authentik'}
+          </button>
+
           <p
             style={{
+              margin: 'calc(var(--base) * 1.25) 0 calc(var(--base) * 1)',
+              textAlign: 'center',
+              fontSize: 'var(--font-size-small)',
               color: 'var(--theme-text)',
-              opacity: 0.8,
-              marginBottom: 'calc(var(--base) * 1.5)',
+              opacity: 0.7,
+            }}
+          >
+            Sign in with your itsmillertime.dev identity
+          </p>
+
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 'calc(var(--base) * 0.75)',
+              margin: 'calc(var(--base) * 0.5) 0',
+              color: 'var(--theme-text)',
+              opacity: 0.5,
               fontSize: 'var(--font-size-small)',
             }}
           >
-            You signed in with Authentik, but this account does not have admin
-            access in Payload. Ensure your Authentik user is in the{' '}
-            <code>admin</code> group, then sign in again.
-          </p>
+            <div style={{ flex: 1, height: 1, background: 'var(--theme-elevation-250)' }} />
+            or
+            <div style={{ flex: 1, height: 1, background: 'var(--theme-elevation-250)' }} />
+          </div>
+
           <button
             type="button"
-            onClick={handleSignOut}
+            onClick={openLocalLogin}
             style={{
-              padding: 'calc(var(--base) * 0.75) calc(var(--base) * 1.5)',
-              background: 'var(--theme-elevation-150)',
-              border: 'none',
+              width: '100%',
+              padding: 'calc(var(--base) * 0.75)',
               borderRadius: 'var(--style-radius-s)',
-              color: 'var(--theme-text)',
               fontSize: 'var(--font-size-base)',
+              fontWeight: 500,
               cursor: 'pointer',
+              background: 'transparent',
+              border: '1px solid var(--theme-elevation-300)',
+              color: 'var(--theme-text)',
             }}
           >
-            Sign out and try again
+            Use local email &amp; password
           </button>
         </div>
       </div>
-    );
-  }
-
-  return (
-    <div
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: 'var(--theme-bg)',
-        padding: 'var(--base)',
-      }}
-    >
-      <div
-        style={{
-          width: '100%',
-          maxWidth: '400px',
-          padding: 'calc(var(--base) * 2)',
-          borderRadius: 'var(--style-radius-m)',
-          background: 'var(--theme-elevation-50)',
-          boxShadow: '0 2px 20px rgba(0, 0, 0, 0.1)',
-        }}
-      >
-        <h1
-          style={{
-            color: 'var(--theme-text)',
-            fontSize: 'var(--font-size-h3)',
-            fontWeight: 600,
-            textAlign: 'center',
-            margin: '0 0 calc(var(--base) * 1.5) 0',
-          }}
-        >
-          {title}
-        </h1>
-
-        {authentikError && (
-          <div
-            role="alert"
-            style={{
-              marginBottom: 'calc(var(--base) * 1)',
-              padding: 'calc(var(--base) * 0.75)',
-              borderRadius: 'var(--style-radius-s)',
-              background: 'var(--theme-error-100, #fee2e2)',
-              color: 'var(--theme-error-750, #991b1b)',
-              fontSize: 'var(--font-size-small)',
-            }}
-          >
-            <div>{authentikError}</div>
-            {oauthErrorCode && (
-              <div style={{ marginTop: '0.5em', opacity: 0.8, fontFamily: 'monospace' }}>
-                error={oauthErrorCode}
-              </div>
-            )}
-          </div>
-        )}
-
-        <button
-          type="button"
-          disabled={authentikLoading}
-          onClick={handleAuthentikSignIn}
-          style={{
-            width: '100%',
-            padding: 'calc(var(--base) * 0.75)',
-            borderRadius: 'var(--style-radius-s)',
-            fontSize: 'var(--font-size-base)',
-            fontWeight: 500,
-            cursor: authentikLoading ? 'not-allowed' : 'pointer',
-            opacity: authentikLoading ? 0.7 : 1,
-            background: 'var(--theme-elevation-800)',
-            border: 'none',
-            color: 'var(--theme-elevation-50)',
-          }}
-        >
-          {authentikLoading ? 'Redirecting to Authentik…' : 'Continue with Authentik'}
-        </button>
-
-        <p
-          style={{
-            margin: 'calc(var(--base) * 1.25) 0 calc(var(--base) * 1)',
-            textAlign: 'center',
-            fontSize: 'var(--font-size-small)',
-            color: 'var(--theme-text)',
-            opacity: 0.7,
-          }}
-        >
-          Sign in with your itsmillertime.dev identity
-        </p>
-
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 'calc(var(--base) * 0.75)',
-            margin: 'calc(var(--base) * 0.5) 0',
-            color: 'var(--theme-text)',
-            opacity: 0.5,
-            fontSize: 'var(--font-size-small)',
-          }}
-        >
-          <div style={{ flex: 1, height: 1, background: 'var(--theme-elevation-250)' }} />
-          or
-          <div style={{ flex: 1, height: 1, background: 'var(--theme-elevation-250)' }} />
-        </div>
-
-        <button
-          type="button"
-          onClick={openLocalLogin}
-          style={{
-            width: '100%',
-            padding: 'calc(var(--base) * 0.75)',
-            borderRadius: 'var(--style-radius-s)',
-            fontSize: 'var(--font-size-base)',
-            fontWeight: 500,
-            cursor: 'pointer',
-            background: 'transparent',
-            border: '1px solid var(--theme-elevation-300)',
-            color: 'var(--theme-text)',
-          }}
-        >
-          Use local email &amp; password
-        </button>
-      </div>
-    </div>
+    </LoginShell>
   );
 }
 
