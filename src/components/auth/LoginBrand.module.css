@@ -1,0 +1,109 @@
+/* Brand colors mirror --color-red / --color-gold on www.itsmillertime.dev. */
+.shell {
+  --brand-red: oklch(0.48 0.16 30);
+  --brand-red-dark: oklch(0.36 0.12 30);
+  --brand-gold: oklch(0.65 0.12 97.46);
+  /* The login cards paint a full-height --theme-bg; let the shell show through. */
+  --theme-bg: transparent;
+
+  /* Payload wraps the login view in a narrow column; cover the whole window instead. */
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background: linear-gradient(160deg, var(--brand-red), var(--brand-red-dark));
+}
+
+.topBar {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 20px 24px;
+}
+
+.content {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The cards set an inline 100vh min-height, which would overflow below the top bar. */
+.content > * {
+  flex: 1 0 auto;
+  min-height: 0 !important;
+}
+
+.topLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.topLink:hover {
+  color: #fff;
+  text-decoration-thickness: 2px;
+}
+
+.topLink:focus-visible,
+.primary:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.brand {
+  margin-bottom: calc(var(--base) * 1.5);
+  color: var(--theme-text);
+  text-align: center;
+}
+
+.logo {
+  display: block;
+  width: 112px;
+  height: 112px;
+  margin: 0 auto 16px;
+}
+
+.name {
+  margin: 0;
+  padding-bottom: 10px;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.name::after {
+  content: '';
+  display: block;
+  width: 48px;
+  height: 3px;
+  margin: 10px auto 0;
+  background: var(--brand-gold);
+}
+
+.description {
+  margin: 0;
+  font-size: var(--font-size-small);
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+.primary {
+  background: var(--brand-red);
+  color: #fff;
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--brand-red-dark);
+}
+
+.primary:focus-visible {
+  outline-color: var(--brand-gold);
+}

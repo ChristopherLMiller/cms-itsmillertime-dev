@@ -45,7 +45,7 @@ export function betterAuthPlugin() {
         // Authentik-first login; local email/password + passkey remain as break-glass.
         loginViewComponent: '@/components/auth/AuthentikLoginViewWrapper#AuthentikLoginViewWrapper',
         login: {
-          title: 'Admin Login',
+          title: 'ItsMillerTime CMS',
           requiredRole: ['admin'],
           requireAllRoles: false,
           enableSignUp: false,
